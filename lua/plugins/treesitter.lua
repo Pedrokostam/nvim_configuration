@@ -44,81 +44,62 @@ return {
       },
    },
    config = function(_, opts)
-         -- install parsers from custom opts.ensure_installed
-         if opts.ensure_installed and #opts.ensure_installed > 0 then
-            local installed = {}
-            for _, p in ipairs(require("nvim-treesitter.config").get_installed("parsers")) do
-               installed[p] = true
-            end
-            local missing = vim.tbl_filter(function(p) return not installed[p] end, opts.ensure_installed)
-            if #missing > 0 then
-               require("nvim-treesitter").install(missing)
-            end
-            -- register and start parsers for filetypes
-            for _, parser in ipairs(opts.ensure_installed) do
-               local filetypes = parser -- In this case, parser is the filetype/language name
-               vim.treesitter.language.register(parser, filetypes)
+      local ts = require("nvim-treesitter")
+      local wanted = {}
+      for _, p in ipairs(opts.ensure_installed) do
+         wanted[p] = true
+      end
 
-               vim.api.nvim_create_autocmd({ "FileType" }, {
-                  pattern = filetypes,
-                  callback = function(event)
-                     vim.treesitter.start(event.buf, parser)
-                  end,
-               })
+      local function start(buf, lang)
+         if vim.api.nvim_buf_is_valid(buf) and vim.treesitter.language.add(lang) then
+            vim.treesitter.start(buf, lang)
+         end
+      end
+
+      local function start_loaded(lang)
+         for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+            if vim.api.nvim_buf_is_loaded(buf) and vim.treesitter.language.get_lang(vim.bo[buf].filetype) == lang then
+               start(buf, lang)
             end
          end
+      end
 
-         -- Auto-install and start parsers for any buffer
-         vim.api.nvim_create_autocmd({ "BufRead" }, {
-            callback = function(event)
-               local bufnr = event.buf
-               local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr })
+      local installed = {}
+      for _, p in ipairs(require("nvim-treesitter.config").get_installed("parsers")) do
+         installed[p] = true
+      end
+      local missing = vim.tbl_filter(function(p) return not installed[p] end, opts.ensure_installed)
+      if #missing > 0 then
+         ts.install(missing):await(function()
+            vim.schedule(function()
+               for _, lang in ipairs(missing) do
+                  start_loaded(lang)
+               end
+            end)
+         end)
+      end
 
-               -- Skip if no filetype
-               if filetype == "" then
-                  return
-               end
-
-               -- Check if this filetype is already handled by explicit opts.ensure_installed config
-               for _, filetypes in pairs(opts.ensure_installed) do
-                  local ft_table = type(filetypes) == "table" and filetypes or { filetypes }
-                  if vim.tbl_contains(ft_table, filetype) then
-                     return -- Already handled above
-                  end
-               end
-
-               -- Get parser name based on filetype
-               local parser_name = vim.treesitter.language.get_lang(filetype) -- might return filetype (not helpful)
-               if not parser_name then
-                  return
-               end
-               -- Try to get existing parser (helpful check if filetype was returned above)
-               local parser_configs = require("nvim-treesitter.parsers")
-               if not parser_configs[parser_name] then
-                  return -- Parser not available, skip silently
-               end
-
-               -- get_parser returns nil instead of throwing on 0.12, so pcall can't detect a missing parser
-               if not vim.treesitter.language.add(parser_name) then
-                  -- If not installed, install parser synchronously
-                  require("nvim-treesitter").install({ parser_name }):wait(30000)
-               end
-
-               if vim.treesitter.language.add(parser_name) then
-                  -- Start treesitter for this buffer
-                  vim.treesitter.start(bufnr, parser_name)
-               end
-            end,
-         })
-      end,
+      vim.api.nvim_create_autocmd("FileType", {
+         callback = function(event)
+            local lang = vim.treesitter.language.get_lang(event.match)
+            if not lang or not require("nvim-treesitter.parsers")[lang] then
+               return
+            end
+            if vim.treesitter.language.add(lang) then
+               vim.treesitter.start(event.buf, lang)
+            elseif not wanted[lang] then
+               ts.install({ lang }):await(function()
+                  vim.schedule(function() start(event.buf, lang) end)
+               end)
+            end
+         end,
+      })
+   end,
    },
    {
       "nvim-treesitter/nvim-treesitter-context",
       event = "BufRead",
-      dependencies = {
-         "nvim-treesitter/nvim-treesitter",
-         event = "BufRead",
-      },
+      dependencies = { "nvim-treesitter/nvim-treesitter" },
       opts = {
          multiwindow = true,
       },

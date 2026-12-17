@@ -50,7 +50,7 @@ return {
       local cmd = { shell, '-NoLogo', '-NoProfile', '-Command', command }
       return vim.lsp.rpc.start(cmd, dispatchers)
    end,
-  filetypes = { 'ps1', 'psm1' },
+  filetypes = { 'ps1' },
   root_markers = { 'PSScriptAnalyzerSettings.psd1', '.git' },
   settings = {
       powershell = {

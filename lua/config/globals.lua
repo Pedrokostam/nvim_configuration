@@ -12,7 +12,7 @@ vim.g.loaded_node_provider = 0
 vim.keymap.set({ "n", "x", "o" }, "<Space>", "<Leader>", { remap = true, silent = true })
 
 ---@diagnostic disable: undefined-field
-local sys = vim.loop.os_uname().sysname
+local sys = vim.uv.os_uname().sysname
 local os_name
 
 sys = sys:lower()

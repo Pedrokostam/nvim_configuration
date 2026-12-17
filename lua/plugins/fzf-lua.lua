@@ -10,6 +10,13 @@ return {
       oldfiles = { include_current_session = true, },
       previewers = { syntax_limit_b = 1024 * 200, },
       debounce = 250,
+      grep = {
+         -- skip files rg would otherwise open and scan one by one (slow under endpoint security); -j32 hides per-file latency
+         -- one unquoted -g per extension: brace globs and quotes get mangled when fzf-lua runs rg via cmd.exe
+         rg_opts = '--column --line-number --no-heading --color=always -j32 '
+             .. '-g !*.png -g !*.jpg -g !*.jpeg -g !*.gif -g !*.ico -g !*.dll -g !*.exe -g !*.pdb '
+             .. '--max-columns=4096 -e',
+      },
    },
    keys = {
       {
@@ -29,10 +36,12 @@ return {
       { "<leader>fr",   "<cmd>FzfLua oldfiles<cr>",                   desc = "Recent" },
       -- Grep
       { "<leader>fgr",  "<cmd>FzfLua grep resume=true<cr>",           desc = "Resumes previous grep" },
-      { "<leader>fgfG", "<cmd>FzfLua grep_curbuf<cr>",                desc = "Grep current buffer" },
-      { "<leader>fgfg", "<cmd>FzfLua grep_project<cr>",               desc = "Grep files" },
-      { "<leader>fgG",  "<cmd>FzfLua lgrep_curbuf<cr>",               desc = "Grep current buffer (live)" },
+      { "<leader>fgG",  "<cmd>FzfLua grep_curbuf<cr>",                desc = "Grep current buffer" },
       { "<leader>fgg",  "<cmd>FzfLua live_grep<cr>",                  desc = "Grep files (live)" },
+      { "<leader>fgx",  "<cmd>FzfLua grep no_esc=true<cr>",           desc = "Grep files (regex, prompt once)" },
+      { "<leader>fgw",  "<cmd>FzfLua grep_cword<cr>",                desc = "Grep word under cursor" },
+      { "<leader>fgW",  "<cmd>FzfLua grep_cWORD<cr>",                 desc = "Grep WORD under cursor" },
+      { "<leader>fgv",  function() require("fzf-lua").grep_visual() end, mode = "x", desc = "Grep visual selection" },
       -- DAP
       { "<S-F4>b",      "<cmd>FzfLua dap_breakpoints<cr>",            desc = "DAP breakpoints" },
       { "<S-F4>c",      "<cmd>FzfLua dap_commands<cr>",               desc = "DAP commands" },

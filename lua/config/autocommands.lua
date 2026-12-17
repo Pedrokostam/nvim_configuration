@@ -17,7 +17,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
    group = highlight_yank_group,
    pattern = "*",
    callback = function()
-      vim.hl.on_yank({
+      vim.hl.hl_op({
          higroup = "IncSearch",
          timeout = 400,
       })
@@ -41,12 +41,12 @@ vim.api.nvim_create_autocmd('LspAttach', {
       -- When cursor moves: Clears the highlighting
       if client:supports_method("textDocument/documentHighlight") then
          vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-            buffer = event.buf,
+            buf = event.buf,
             group = highlight_augroup,
             callback = vim.lsp.buf.document_highlight,
          })
          vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-            buffer = event.buf,
+            buf = event.buf,
             group = highlight_augroup,
             callback = vim.lsp.buf.clear_references,
          })
@@ -59,14 +59,20 @@ vim.api.nvim_create_autocmd('LspAttach', {
       if client:supports_method('textDocument/completion') then
          vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
       end
-      -- When LSP detaches: Clears the highlighting
-      vim.api.nvim_create_autocmd('LspDetach', {
-         group = vim.api.nvim_create_augroup('lsp-detach', { clear = true }),
-         callback = function(event2)
-            vim.lsp.buf.clear_references()
-            vim.api.nvim_clear_autocmds { group = 'lsp-highlight', buffer = event2.buf }
-         end,
-      })
+   end,
+})
+
+-- When the last highlight-capable LSP detaches: clear the highlighting
+vim.api.nvim_create_autocmd('LspDetach', {
+   group = vim.api.nvim_create_augroup('lsp-detach', { clear = true }),
+   callback = function(event)
+      for _, c in ipairs(vim.lsp.get_clients({ bufnr = event.buf })) do
+         if c.id ~= event.data.client_id and c:supports_method("textDocument/documentHighlight") then
+            return
+         end
+      end
+      vim.lsp.buf.clear_references()
+      vim.api.nvim_clear_autocmds { group = 'lsp-highlight', buf = event.buf }
    end,
 })
 vim.api.nvim_create_user_command("WriteAndSource", function()
@@ -180,7 +186,7 @@ local function show_lsp_info()
       title_pos = "center",
    })
    for _, key in ipairs({ "q", "<Esc>" }) do
-      vim.keymap.set("n", key, "<cmd>close<cr>", { buffer = buf, nowait = true, silent = true })
+      vim.keymap.set("n", key, "<cmd>close<cr>", { buf = buf, nowait = true, silent = true })
    end
 end
 

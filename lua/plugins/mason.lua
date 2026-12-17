@@ -4,12 +4,15 @@
 local ensure_installed = {
    "cmake-language-server",
    "csharp-language-server",
+   "json-lsp",
    "lemminx",
    "powershell-editor-services",
 }
 
 return {
    "mason-org/mason.nvim",
+   cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUninstallAll", "MasonUpdate", "MasonLog" },
+   event = "VeryLazy",
    opts = {
       ui = {
          icons = {

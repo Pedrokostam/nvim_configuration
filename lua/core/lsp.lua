@@ -53,6 +53,9 @@
 
 -- local files = find_files(vim.fn.stdpath('config') .. "/lsp")
 -- vim.notify(files,vim.log.levels.WARN)
+-- mason is lazy-loaded, but the servers it installed must resolve by name
+vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin" .. (vim.fn.has("win32") == 1 and ";" or ":") .. vim.env.PATH
+
 vim.lsp.enable({
    "lua_ls",
    "csharp_ls",

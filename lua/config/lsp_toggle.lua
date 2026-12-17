@@ -6,7 +6,7 @@ local function toggle_lsp()
   if #clients > 0 then
     -- If there are active clients for the buffer, stop them
     for _, client in ipairs(clients) do
-      vim.lsp.stop_client(client.id)
+      client:stop()
     end
     vim.notify("LSP stopped for the current buffer.", vim.log.levels.INFO)
   else

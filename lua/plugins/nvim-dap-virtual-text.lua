@@ -1,5 +1,6 @@
 return {
    "theHamsta/nvim-dap-virtual-text",
+   lazy = true, -- loaded from nvim-dap's config
    config = true,
    dependencies = {
       "mfussenegger/nvim-dap",

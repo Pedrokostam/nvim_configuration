@@ -1,6 +1,9 @@
 return {
    "mfussenegger/nvim-dap",
    lazy = true,
+   config = function()
+      require("lazy").load({ plugins = { "nvim-dap-virtual-text" } })
+   end,
    -- Copied from LazyVim/lua/lazyvim/plugins/extras/dap/core.lua and
    -- modified.
    keys = {
