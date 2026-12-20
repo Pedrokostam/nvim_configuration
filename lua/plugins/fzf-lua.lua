@@ -10,6 +10,16 @@ return {
       oldfiles = { include_current_session = true, },
       previewers = { syntax_limit_b = 1024 * 200, },
       debounce = 250,
+      diagnostics = {
+         multiline = true,
+         winopts = {
+            height = 0.95,
+            width = 0.95,
+            row = 0.5,
+            col = 0.5,
+            preview = { layout = "horizontal", horizontal = "left:60%" },
+         },
+      },
       grep = {
          -- skip files rg would otherwise open and scan one by one (slow under endpoint security); -j32 hides per-file latency
          -- one unquoted -g per extension: brace globs and quotes get mangled when fzf-lua runs rg via cmd.exe

@@ -33,11 +33,10 @@ vim.keymap.set("v", ">", ">gv", { desc = "Indent right and reselect" })
 vim.keymap.set("n", "J", "mzJ`z", { desc = "Join lines and keep cursor position" })
 vim.keymap.set("n", "<leader>j", "i<CR><Esc>", { desc = "Break line at cursor" })
 
--- Better window navigation
-vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
-vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Move to bottom window" })
-vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Move to top window" })
-vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
+vim.keymap.set("n", "<Esc>", function()
+   vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+   vim.cmd.nohlsearch()
+end, { desc = "Clear multicursors and search highlight" })
 
 vim.keymap.set("v", "<A-k>", ':m \'<-2<CR>gv=gv', { noremap = true, silent = true })
 vim.keymap.set('v', '<A-j>', ':m \'>+1<CR>gv=gv', { noremap = true, silent = true })

@@ -31,6 +31,7 @@ return {
                cargo = {
                   features = "all",
                },
+               cachePriming = { enable = false },
             },
          },
       },
